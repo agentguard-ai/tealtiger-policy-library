@@ -1,0 +1,86 @@
+---
+title: "Session Scope Only"
+description: "Restrict agent memory to request and session scopes with automatic purge on session end."
+---
+
+# Session Scope Only
+
+Limit agent memory to short-lived scopes. Data is available within the current request or session but is automatically purged when the session ends. No data persists to global or shared memory stores.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "memory": {
+    "default_scope": "session",
+    "allowed_scopes": ["request", "session"],
+    "purge_on_session_end": true
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "memory": {
+        "default_scope": "session",
+        "allowed_scopes": ["request", "session"],
+        "purge_on_session_end": True,
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Restricts memory writes** to `request` and `session` scopes only
+- **Blocks writes** to `user`, `shared`, and `global` scopes
+- **Purges all session data** when the session ends — no data persists beyond the conversation
+- **Default scope is `session`** — if no scope is specified, data goes to session memory
+
+## Example
+
+**Agent attempts to write to global memory:**
+
+**Decision object:**
+```json
+{
+  "action": "DENY_WRITE",
+  "risk_score": 0.7,
+  "reasons": ["memory_scope_violation"],
+  "evidence": {
+    "requested_scope": "global",
+    "allowed_scopes": ["request", "session"],
+    "default_scope": "session",
+    "purge_on_session_end": true
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install session-scope-only
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `default_scope` | `session` | Default scope for memory writes. Options: `request`, `session` |
+| `allowed_scopes` | `["request", "session"]` | Permitted scopes. Full list: `request`, `session`, `user`, `shared`, `global` |
+| `purge_on_session_end` | `true` | Automatically delete session data when the session ends |
+
+<Info>
+  TealMemory supports 5 scopes: `request` (single call), `session` (conversation), `user` (per-user persistent), `shared` (team-level), and `global` (application-wide). This policy restricts to the two shortest-lived scopes.
+</Info>
+
+## Related
+
+- [Classification — Internal](/memory/classification-internal) — Add data classification to memory writes
+- [Deny Secrets in Memory](/memory/deny-secrets-in-memory) — Block sensitive data from any memory scope
+- [Code Assistant Starter](/use-cases/code-assistant) — Uses session-only memory by default
+- [TealMemory Documentation](https://docs.tealtiger.ai/tealmemory) — Full API reference

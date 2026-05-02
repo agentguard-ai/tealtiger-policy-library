@@ -1,0 +1,28 @@
+---
+title: "Security Policies"
+description: "Guardrail policies for PII protection, prompt injection defense, and content moderation."
+---
+
+# Security Policies
+
+Security policies configure [TealGuard](https://docs.tealtiger.ai/tealguard) to protect your AI agents from data leakage, adversarial inputs, and harmful content generation. All evaluations are deterministic — no LLM in the governance path.
+
+<CardGroup cols={2}>
+  <Card title="PII Redaction — Basic" icon="user-shield" href="/security/pii-redaction-basic">
+    Detect and redact emails, phone numbers, SSNs, and credit cards in agent I/O.
+  </Card>
+  <Card title="Prompt Injection — Strict" icon="syringe" href="/security/prompt-injection-strict">
+    High-sensitivity prompt injection detection with automatic denial.
+  </Card>
+  <Card title="Content Moderation — Standard" icon="filter" href="/security/content-moderation-standard">
+    Block hate speech, violence, sexual content, and self-harm references.
+  </Card>
+</CardGroup>
+
+## When to Use
+
+Every AI agent that processes user input should have at least one security policy enabled. Start with **PII Redaction** and **Prompt Injection** as your baseline, then add **Content Moderation** for user-facing applications.
+
+<Tip>
+  Combine security policies with [Secrets](/secrets) and [Memory](/memory) policies for defense-in-depth. See the [OWASP ASI Starter](/compliance/owasp-asi-starter) compliance pack for a comprehensive baseline.
+</Tip>

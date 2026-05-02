@@ -1,0 +1,31 @@
+---
+title: "Compliance Packs"
+description: "Pre-built policy bundles aligned to OWASP ASI, HIPAA, SOC 2, and EU AI Act frameworks."
+---
+
+# Compliance Packs
+
+Compliance packs combine multiple dimension policies into framework-aligned bundles. Each pack maps TealEngine policies to specific compliance controls, giving you a head start on regulatory requirements.
+
+<CardGroup cols={2}>
+  <Card title="OWASP ASI Starter" icon="shield" href="/compliance/owasp-asi-starter">
+    Cover ASI-01 through ASI-10 with security, secrets, and registry policies.
+  </Card>
+  <Card title="HIPAA Healthcare" icon="hospital" href="/compliance/hipaa-healthcare">
+    Strict PII/PHI detection, restricted memory classification, 7-year audit retention.
+  </Card>
+  <Card title="SOC 2 Basic" icon="clipboard-check" href="/compliance/soc2-basic">
+    Tool allowlisting (CC6), audit logging (CC7), and policy testing (CC8).
+  </Card>
+  <Card title="EU AI Act — High Risk" icon="scale-balanced" href="/compliance/eu-ai-act-high-risk">
+    Risk scoring, record-keeping, transparency, and human oversight for high-risk AI.
+  </Card>
+</CardGroup>
+
+## How Compliance Packs Work
+
+Each pack is a complete `tealtiger.config.json` that combines policies from multiple dimensions. Install the pack, customize thresholds for your environment, and run `tealtiger policy test` to validate.
+
+<Warning>
+  Compliance packs provide a strong starting point but do not guarantee compliance. Work with your compliance team to validate that the configuration meets your specific regulatory requirements.
+</Warning>

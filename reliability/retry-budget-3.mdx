@@ -1,0 +1,95 @@
+---
+title: "Retry Budget — 3"
+description: "Exponential backoff retry with a maximum of 3 attempts and 5-second cap."
+---
+
+# Retry Budget — 3
+
+Automatically retry failed LLM requests up to 3 times with exponential backoff. After all retries are exhausted, the request is denied. This handles transient errors like rate limits and temporary provider issues.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "reliability": {
+    "retry": {
+      "max_retries": 3,
+      "backoff": "exponential",
+      "max_backoff_ms": 5000,
+      "action_on_exhausted": "DENY"
+    }
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "reliability": {
+        "retry": {
+            "max_retries": 3,
+            "backoff": "exponential",
+            "max_backoff_ms": 5000,
+            "action_on_exhausted": "DENY",
+        }
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Retries failed requests** up to 3 times on transient errors (429, 500, 502, 503, 504)
+- **Exponential backoff** — waits 1s, 2s, 4s between retries (capped at 5s)
+- **Denies the request** after all retries are exhausted
+- Does not retry on client errors (400, 401, 403) — those indicate configuration issues, not transient failures
+
+## Example
+
+**Request fails with a 429 (rate limit) on first attempt:**
+
+**Decision object (after 3 retries exhausted):**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.8,
+  "reasons": ["retry_budget_exhausted"],
+  "evidence": {
+    "max_retries": 3,
+    "attempts": 4,
+    "backoff": "exponential",
+    "total_wait_ms": 7000,
+    "last_error": "rate_limit_exceeded",
+    "last_status_code": 429
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install retry-budget-3
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `max_retries` | `3` | Maximum retry attempts. Range: 1–10 |
+| `backoff` | `exponential` | Backoff strategy. Options: `exponential`, `linear`, `fixed` |
+| `max_backoff_ms` | `5000` | Maximum wait between retries in milliseconds |
+| `action_on_exhausted` | `DENY` | Action after all retries fail. Options: `DENY`, `FALLBACK`, `MONITOR` |
+
+<Tip>
+  Set `action_on_exhausted` to `FALLBACK` and combine with a [Fallback Chain](/reliability/fallback-chain-openai-anthropic) to automatically route to an alternative provider after retries are exhausted.
+</Tip>
+
+## Related
+
+- [Circuit Breaker — Standard](/reliability/circuit-breaker-standard) — Trip the circuit on persistent failures
+- [Fallback Chain](/reliability/fallback-chain-openai-anthropic) — Route to alternative providers
+- [RAG Application Starter](/use-cases/rag-application) — Includes retry and fallback configuration
+- [TealCircuit Documentation](https://docs.tealtiger.ai/tealcircuit) — Full API reference

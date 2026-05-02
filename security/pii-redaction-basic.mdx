@@ -1,0 +1,100 @@
+---
+title: "PII Redaction — Basic"
+description: "Detect and redact common PII patterns (email, phone, SSN, credit card) in agent input and output."
+---
+
+# PII Redaction — Basic
+
+Automatically detect and redact personally identifiable information in agent requests and responses. This policy covers the four most common PII patterns and redacts them before they reach the LLM or the end user.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "guard": {
+    "pii_detection": {
+      "enabled": true,
+      "action": "REDACT",
+      "patterns": ["EMAIL", "PHONE", "SSN", "CREDIT_CARD"],
+      "redact_in_logs": true
+    }
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "guard": {
+        "pii_detection": {
+            "enabled": True,
+            "action": "REDACT",
+            "patterns": ["EMAIL", "PHONE", "SSN", "CREDIT_CARD"],
+            "redact_in_logs": True,
+        }
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Scans both input and output** for email addresses, phone numbers, Social Security Numbers, and credit card numbers
+- **Redacts matches** by replacing them with `[REDACTED_EMAIL]`, `[REDACTED_PHONE]`, etc.
+- **Redacts in audit logs** so PII never persists in your logging infrastructure
+- Uses deterministic regex-based detection — no LLM calls in the governance path
+
+## Example
+
+**User input:**
+```
+My email is jane@example.com and my SSN is 123-45-6789
+```
+
+**After TealGuard processing:**
+```
+My email is [REDACTED_EMAIL] and my SSN is [REDACTED_SSN]
+```
+
+**Decision object:**
+```json
+{
+  "action": "ALLOW",
+  "risk_score": 0.6,
+  "reasons": ["pii_detected_and_redacted"],
+  "evidence": {
+    "pii_findings": [
+      { "type": "EMAIL", "action": "REDACT", "count": 1 },
+      { "type": "SSN", "action": "REDACT", "count": 1 }
+    ]
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install pii-redaction-basic
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `action` | `REDACT` | Action to take on PII detection. Options: `REDACT`, `DENY`, `MONITOR` |
+| `patterns` | `["EMAIL", "PHONE", "SSN", "CREDIT_CARD"]` | PII types to detect. Also available: `ADDRESS`, `NAME`, `DOB`, `PASSPORT` |
+| `redact_in_logs` | `true` | Whether to redact PII in TealAudit log entries |
+
+<Warning>
+  Setting `action` to `DENY` will block the entire request if any PII is detected. Use `REDACT` for most use cases to allow the request to proceed with PII removed.
+</Warning>
+
+## Related
+
+- [Content Moderation — Standard](/security/content-moderation-standard) — Add content safety on top of PII protection
+- [Deny Secrets in Memory](/memory/deny-secrets-in-memory) — Prevent PII from being stored in agent memory
+- [HIPAA Healthcare Pack](/compliance/hipaa-healthcare) — Stricter PII/PHI requirements for healthcare
+- [TealGuard Documentation](https://docs.tealtiger.ai/tealguard) — Full API reference

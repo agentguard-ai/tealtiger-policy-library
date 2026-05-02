@@ -1,0 +1,92 @@
+---
+title: "Budget — Daily $10"
+description: "Cap total daily AI agent spending at $10 with an alert threshold at 80% utilization."
+---
+
+# Budget — Daily $10
+
+Set a hard daily spending limit of $10 across all agent LLM calls. When the budget is 80% consumed, TealEngine triggers an alert. When exceeded, all subsequent requests are denied until the next day.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "cost": {
+    "budget": {
+      "daily": 10.00,
+      "action_on_exceed": "DENY",
+      "alert_threshold": 0.8
+    }
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "cost": {
+        "budget": {
+            "daily": 10.00,
+            "action_on_exceed": "DENY",
+            "alert_threshold": 0.8,
+        }
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Tracks cumulative daily spend** across all LLM API calls made through the agent
+- **Alerts at 80%** ($8.00) — logged to TealAudit and available via webhook
+- **Denies requests at 100%** ($10.00) — no further LLM calls until the budget resets
+- Budget resets at midnight UTC by default
+
+## Example
+
+**Agent makes a request when $9.50 has been spent today:**
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.95,
+  "reasons": ["daily_budget_exceeded"],
+  "evidence": {
+    "daily_budget": 10.00,
+    "daily_spent": 9.50,
+    "estimated_cost": 0.75,
+    "projected_total": 10.25,
+    "alert_threshold": 0.8,
+    "budget_utilization": 0.95
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install budget-daily-10usd
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `daily` | `10.00` | Daily budget in USD. Common values: 1, 5, 10, 50, 100 |
+| `action_on_exceed` | `DENY` | Action when budget is exceeded. Options: `DENY`, `DEGRADE`, `MONITOR` |
+| `alert_threshold` | `0.8` | Percentage of budget that triggers an alert (0.0–1.0) |
+
+<Info>
+  Use `DEGRADE` instead of `DENY` to automatically switch to cheaper models when the budget is nearly exhausted. Combine with [Model Tier Enforcement](/cost/model-tier-enforcement) for automatic downgrade behavior.
+</Info>
+
+## Related
+
+- [Budget — Per Request $1](/cost/budget-per-request-1usd) — Limit individual request costs
+- [Model Tier Enforcement](/cost/model-tier-enforcement) — Control which models agents can use
+- [Financial Advisor Starter](/use-cases/financial-advisor) — Full cost-aware policy set
+- [Cost Tracking Documentation](https://docs.tealtiger.ai/cost-tracking) — Full API reference

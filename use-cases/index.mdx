@@ -1,0 +1,37 @@
+---
+title: "Use Case Starters"
+description: "Ready-to-use policy configurations for common AI agent use cases."
+---
+
+# Use Case Starters
+
+Use case starters are complete `tealtiger.config.json` configurations tailored for specific AI agent patterns. Each starter combines policies from multiple dimensions into a single, production-ready configuration.
+
+<CardGroup cols={2}>
+  <Card title="Customer Support Bot" icon="headset" href="/use-cases/customer-support-bot">
+    PII protection, prompt injection defense, tool allowlisting, and daily budgets.
+  </Card>
+  <Card title="Code Assistant" icon="code" href="/use-cases/code-assistant">
+    Secret detection, prompt injection defense, model allowlisting, and session memory.
+  </Card>
+  <Card title="RAG Application" icon="database" href="/use-cases/rag-application">
+    PII protection, content moderation, memory classification, and output scanning.
+  </Card>
+  <Card title="Healthcare Agent" icon="stethoscope" href="/use-cases/healthcare-agent">
+    Full HIPAA compliance, restricted memory, PHI detection, and SARIF audit export.
+  </Card>
+  <Card title="Financial Advisor" icon="chart-line" href="/use-cases/financial-advisor">
+    Tool allowlisting with approval thresholds, circuit breakers, cost controls, and audit.
+  </Card>
+</CardGroup>
+
+## How to Use
+
+1. Pick the starter closest to your use case
+2. Install via CLI or copy the JSON
+3. Customize the tool allowlist, model list, and budget for your environment
+4. Run `tealtiger policy test` to validate
+
+<Info>
+  Starters are designed as starting points. Every environment is different — review each setting and adjust thresholds, tool lists, and model lists to match your specific requirements.
+</Info>

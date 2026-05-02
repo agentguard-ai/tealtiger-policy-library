@@ -1,0 +1,28 @@
+---
+title: "Registry Policies"
+description: "Model allowlists, tool allowlists, and provenance verification for AI agent supply chain control."
+---
+
+# Registry Policies
+
+Registry policies configure [TealRegistry](https://docs.tealtiger.ai/tealregistry) to control which models and tools your agents can use. Enforce allowlists, verify model provenance, and prevent unauthorized tool access.
+
+<CardGroup cols={2}>
+  <Card title="Model Allowlist — GPT-4 + Claude 3" icon="list-check" href="/registry/model-allowlist-gpt4-claude3">
+    Restrict agents to approved OpenAI and Anthropic models.
+  </Card>
+  <Card title="Tool Allowlist — Basic" icon="screwdriver-wrench" href="/registry/tool-allowlist-basic">
+    Limit agent tool access to web search, file read, and database query.
+  </Card>
+  <Card title="Provenance Verification" icon="fingerprint" href="/registry/provenance-verification">
+    Verify model identity and version with hash-based provenance checks.
+  </Card>
+</CardGroup>
+
+## When to Use
+
+Registry policies are essential for production agents. **Model allowlists** prevent agents from using unapproved or expensive models. **Tool allowlists** limit the blast radius of agent actions. **Provenance verification** ensures you're running the model version you tested against.
+
+<Tip>
+  Combine model allowlists with [Model Tier Enforcement](/cost/model-tier-enforcement) for both cost and security control over model selection.
+</Tip>

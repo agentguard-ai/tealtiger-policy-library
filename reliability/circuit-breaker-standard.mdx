@@ -1,0 +1,93 @@
+---
+title: "Circuit Breaker — Standard"
+description: "Open the circuit after 5 consecutive failures and reset after 30 seconds."
+---
+
+# Circuit Breaker — Standard
+
+Prevent cascading failures by opening a circuit breaker after 5 consecutive LLM provider failures. The circuit stays open for 30 seconds, then enters a half-open state allowing one test request before fully closing.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "reliability": {
+    "circuit_breaker": {
+      "failure_threshold": 5,
+      "reset_timeout_ms": 30000,
+      "half_open_max_attempts": 1
+    }
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "reliability": {
+        "circuit_breaker": {
+            "failure_threshold": 5,
+            "reset_timeout_ms": 30000,
+            "half_open_max_attempts": 1,
+        }
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Counts consecutive failures** to the LLM provider (timeouts, 5xx errors, rate limits)
+- **Opens the circuit** after 5 failures — all subsequent requests are immediately denied without calling the provider
+- **Resets after 30 seconds** into a half-open state, allowing 1 test request through
+- **Closes the circuit** if the test request succeeds; re-opens if it fails
+- Prevents wasted API calls and latency during provider outages
+
+## Example
+
+**6th consecutive request to a failing provider:**
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.9,
+  "reasons": ["circuit_breaker_open"],
+  "evidence": {
+    "state": "open",
+    "consecutive_failures": 5,
+    "failure_threshold": 5,
+    "reset_timeout_ms": 30000,
+    "time_until_half_open_ms": 24500,
+    "last_failure": "provider_timeout"
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install circuit-breaker-standard
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `failure_threshold` | `5` | Consecutive failures before opening the circuit. Range: 3–10 |
+| `reset_timeout_ms` | `30000` | Time in milliseconds before entering half-open state |
+| `half_open_max_attempts` | `1` | Number of test requests allowed in half-open state |
+
+<Info>
+  For high-traffic agents, lower `failure_threshold` to 3 to trip faster. For batch processing agents where occasional failures are expected, raise it to 10.
+</Info>
+
+## Related
+
+- [Retry Budget — 3](/reliability/retry-budget-3) — Handle transient failures before the circuit trips
+- [Fallback Chain](/reliability/fallback-chain-openai-anthropic) — Route to alternative providers when the circuit opens
+- [Financial Advisor Starter](/use-cases/financial-advisor) — Includes circuit breaker configuration
+- [TealCircuit Documentation](https://docs.tealtiger.ai/tealcircuit) — Full API reference

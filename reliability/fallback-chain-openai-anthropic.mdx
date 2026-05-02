@@ -1,0 +1,85 @@
+---
+title: "Fallback Chain — OpenAI → Anthropic"
+description: "Automatic failover from GPT-4o through GPT-4o-mini, Claude 3 Sonnet, and Claude 3 Haiku."
+---
+
+# Fallback Chain — OpenAI → Anthropic
+
+Define a cross-provider fallback chain that routes requests through progressively cheaper models when the primary model is unavailable. Starts with GPT-4o and falls back through GPT-4o-mini, Claude 3 Sonnet, and Claude 3 Haiku.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "reliability": {
+    "fallback_chain": ["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "claude-3-haiku"],
+    "action_on_chain_exhausted": "DENY"
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "reliability": {
+        "fallback_chain": ["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "claude-3-haiku"],
+        "action_on_chain_exhausted": "DENY",
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Routes requests** to the first available model in the chain
+- **Falls back automatically** when a model returns an error or the circuit breaker is open
+- **Cross-provider resilience** — if OpenAI is down, requests route to Anthropic
+- **Denies the request** only if all four models in the chain are unavailable
+- Works with TealCircuit to skip models with open circuit breakers
+
+## Example
+
+**GPT-4o is down, GPT-4o-mini returns a 503:**
+
+**Decision object:**
+```json
+{
+  "action": "ALLOW",
+  "risk_score": 0.3,
+  "reasons": ["fallback_activated"],
+  "evidence": {
+    "requested_model": "gpt-4o",
+    "fallback_chain": ["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "claude-3-haiku"],
+    "attempted": ["gpt-4o", "gpt-4o-mini"],
+    "routed_to": "claude-3-sonnet",
+    "fallback_depth": 2
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install fallback-chain-openai-anthropic
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `fallback_chain` | `["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "claude-3-haiku"]` | Ordered list of models to try. Add or remove models as needed |
+| `action_on_chain_exhausted` | `DENY` | Action when all models fail. Options: `DENY`, `MONITOR` |
+
+<Warning>
+  Fallback models may have different capabilities and pricing. Ensure your application handles capability differences gracefully — for example, a model with a smaller context window may truncate long prompts.
+</Warning>
+
+## Related
+
+- [Circuit Breaker — Standard](/reliability/circuit-breaker-standard) — Integrates with fallback chain to skip failing providers
+- [Retry Budget — 3](/reliability/retry-budget-3) — Retry before falling back
+- [Model Allowlist](/registry/model-allowlist-gpt4-claude3) — Ensure fallback models are in your allowlist
+- [TealCircuit Documentation](https://docs.tealtiger.ai/tealcircuit) — Full API reference

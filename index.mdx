@@ -1,0 +1,96 @@
+---
+title: "TealTiger Policy Registry"
+description: "Copy-paste governance policies for AI agents. Browse by dimension, compliance framework, or use case."
+---
+
+# TealTiger Policy Registry
+
+Pre-built, copy-paste governance policies for AI agents powered by [TealEngine](https://docs.tealtiger.ai/tealengine). Every policy is deterministic, auditable, and ready to drop into your `tealtiger.config.json`.
+
+Browse by governance dimension, pick a compliance framework pack, or grab a full use-case starter to get running in minutes.
+
+## Browse by Dimension
+
+<CardGroup cols={3}>
+  <Card title="Security" icon="shield-halved" href="/security">
+    PII redaction, prompt injection defense, content moderation
+  </Card>
+  <Card title="Secrets" icon="key" href="/secrets">
+    API key detection, credential rotation, cloud secret scanning
+  </Card>
+  <Card title="Cost" icon="dollar-sign" href="/cost">
+    Daily budgets, per-request limits, model tier enforcement
+  </Card>
+  <Card title="Reliability" icon="heart-pulse" href="/reliability">
+    Circuit breakers, retry budgets, fallback chains
+  </Card>
+  <Card title="Memory" icon="brain" href="/memory">
+    Session scoping, data classification, secret denial
+  </Card>
+  <Card title="Registry" icon="list-check" href="/registry">
+    Model allowlists, tool allowlists, provenance verification
+  </Card>
+</CardGroup>
+
+## Compliance & Use Cases
+
+<CardGroup cols={2}>
+  <Card title="Compliance Packs" icon="clipboard-check" href="/compliance">
+    OWASP ASI, HIPAA, SOC 2, EU AI Act — framework-aligned policy bundles
+  </Card>
+  <Card title="Use Case Starters" icon="rocket" href="/use-cases">
+    Customer support, code assistant, RAG, healthcare, financial advisor
+  </Card>
+</CardGroup>
+
+## How to Use
+
+<Steps>
+  <Step title="Browse">
+    Find a policy that matches your governance requirement.
+  </Step>
+  <Step title="Copy">
+    Copy the JSON from the policy page into your `tealtiger.config.json`.
+  </Step>
+  <Step title="Customize">
+    Adjust thresholds, actions, and patterns to fit your environment.
+  </Step>
+  <Step title="Test">
+    Run `tealtiger policy test` to validate your configuration before deploying.
+  </Step>
+</Steps>
+
+<Info>
+  Every policy in this registry is designed for TealEngine v1.2+. For API reference and SDK documentation, visit [docs.tealtiger.ai](https://docs.tealtiger.ai).
+</Info>
+
+## Install via CLI
+
+```bash
+# Install a single policy
+tealtiger policy install pii-redaction-basic
+
+# Install a compliance pack
+tealtiger policy install --pack owasp-asi-starter
+
+# Install a use-case starter
+tealtiger policy install --starter customer-support-bot
+```
+
+## Policy Format
+
+All policies use the TealEngine configuration format — a flat JSON object keyed by governance module:
+
+```json
+{
+  "guard": { ... },      // TealGuard — security guardrails
+  "secrets": { ... },    // TealSecrets — secret detection
+  "cost": { ... },       // Cost tracking & budgets
+  "reliability": { ... },// TealCircuit — reliability patterns
+  "memory": { ... },     // TealMemory — memory governance
+  "registry": { ... },   // TealRegistry — model & tool control
+  "audit": { ... }       // TealAudit — audit logging
+}
+```
+
+Each policy page provides the JSON for one module. Compliance packs and use-case starters combine multiple modules into a single configuration.

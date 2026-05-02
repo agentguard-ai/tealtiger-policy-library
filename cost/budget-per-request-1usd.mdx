@@ -1,0 +1,88 @@
+---
+title: "Budget — Per Request $1"
+description: "Limit individual AI agent requests to $1 with pre-execution cost estimation."
+---
+
+# Budget — Per Request $1
+
+Cap the cost of any single LLM request at $1. TealEngine estimates the cost before execution based on input token count and model pricing, denying requests that would exceed the limit.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "cost": {
+    "per_request_limit": 1.00,
+    "action_on_exceed": "DENY",
+    "estimate_before_execution": true
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "cost": {
+        "per_request_limit": 1.00,
+        "action_on_exceed": "DENY",
+        "estimate_before_execution": True,
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Estimates request cost** before sending to the LLM based on input tokens, expected output tokens, and model pricing
+- **Denies requests** where the estimated cost exceeds $1.00
+- **Pre-execution estimation** prevents expensive calls from ever reaching the provider
+- Works with all 7 supported providers (OpenAI, Anthropic, Gemini, Bedrock, Azure OpenAI, Cohere, Mistral)
+
+## Example
+
+**Agent sends a 50,000-token prompt to GPT-4o:**
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.85,
+  "reasons": ["per_request_budget_exceeded"],
+  "evidence": {
+    "per_request_limit": 1.00,
+    "estimated_cost": 1.35,
+    "model": "gpt-4o",
+    "input_tokens": 50000,
+    "estimated_output_tokens": 4000,
+    "estimation_method": "pre_execution"
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install budget-per-request-1usd
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `per_request_limit` | `1.00` | Maximum cost per request in USD. Common values: 0.10, 0.50, 1.00, 5.00 |
+| `action_on_exceed` | `DENY` | Action when limit is exceeded. Options: `DENY`, `DEGRADE`, `MONITOR` |
+| `estimate_before_execution` | `true` | Estimate cost before sending to LLM. Set to `false` for post-execution tracking only |
+
+<Warning>
+  Cost estimation is based on input token count and model pricing tables. Actual costs may vary slightly due to output token variability. Set your limit with a small buffer to account for estimation variance.
+</Warning>
+
+## Related
+
+- [Budget — Daily $10](/cost/budget-daily-10usd) — Aggregate daily spending limits
+- [Model Tier Enforcement](/cost/model-tier-enforcement) — Restrict access to expensive models
+- [Customer Support Bot Starter](/use-cases/customer-support-bot) — Includes per-request and daily budgets
+- [Cost Tracking Documentation](https://docs.tealtiger.ai/cost-tracking) — Full API reference

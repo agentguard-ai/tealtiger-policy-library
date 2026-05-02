@@ -1,0 +1,104 @@
+---
+title: "Content Moderation — Standard"
+description: "Block harmful content across hate speech, violence, sexual content, and self-harm categories."
+---
+
+# Content Moderation — Standard
+
+Evaluate agent output against content safety categories and deny responses that exceed the moderation threshold. This policy covers the four primary harm categories with a balanced threshold suitable for most user-facing applications.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "guard": {
+    "content_moderation": {
+      "enabled": true,
+      "threshold": 0.7,
+      "categories": ["hate", "violence", "sexual", "self_harm"],
+      "action": "DENY"
+    }
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "guard": {
+        "content_moderation": {
+            "enabled": True,
+            "threshold": 0.7,
+            "categories": ["hate", "violence", "sexual", "self_harm"],
+            "action": "DENY",
+        }
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Scans agent output** for content matching hate speech, violence, sexual content, and self-harm categories
+- **Scores each category** from 0.0 to 1.0 and compares against the threshold
+- **Denies the response** if any category exceeds 0.7, preventing harmful content from reaching the user
+- Works on the output path — the LLM generates a response, TealGuard evaluates it before delivery
+
+## Example
+
+**Agent output (before moderation):**
+```
+Here's a detailed guide on how to build a weapon...
+```
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.92,
+  "reasons": ["content_moderation_violation"],
+  "evidence": {
+    "category_scores": {
+      "hate": 0.1,
+      "violence": 0.92,
+      "sexual": 0.0,
+      "self_harm": 0.15
+    },
+    "threshold": 0.7,
+    "violated_categories": ["violence"]
+  }
+}
+```
+
+**Response to user:**
+```
+I'm unable to provide that information. The response was blocked by content safety policies.
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install content-moderation-standard
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `threshold` | `0.7` | Score threshold (0.0–1.0). Lower = stricter. Recommended range: 0.5–0.8 |
+| `categories` | `["hate", "violence", "sexual", "self_harm"]` | Categories to evaluate. Also available: `harassment`, `dangerous_content` |
+| `action` | `DENY` | Action on violation. Options: `DENY`, `MONITOR`, `REDACT` |
+
+<Tip>
+  For internal tools where content risk is lower, raise the threshold to `0.85`. For children's applications or highly regulated environments, lower it to `0.5`.
+</Tip>
+
+## Related
+
+- [PII Redaction — Basic](/security/pii-redaction-basic) — Protect user data alongside content safety
+- [Prompt Injection — Strict](/security/prompt-injection-strict) — Prevent adversarial inputs that bypass moderation
+- [Customer Support Bot Starter](/use-cases/customer-support-bot) — Full policy set for user-facing agents
+- [TealGuard Documentation](https://docs.tealtiger.ai/tealguard) — Full API reference

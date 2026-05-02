@@ -1,0 +1,94 @@
+---
+title: "Provenance Verification"
+description: "Verify model identity, version, and integrity with hash-based provenance checks."
+---
+
+# Provenance Verification
+
+Ensure your agent is using the exact model version you tested and approved. Provenance verification checks model identity, version strings, and optional SHA-256 hashes before allowing requests.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "registry": {
+    "verify_provenance": true,
+    "require_hash": true,
+    "models": [
+      { "id": "gpt-4o", "version": "2024-08-06", "hash": "sha256:..." },
+      { "id": "claude-3-sonnet", "version": "20240229" }
+    ]
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "registry": {
+        "verify_provenance": True,
+        "require_hash": True,
+        "models": [
+            {"id": "gpt-4o", "version": "2024-08-06", "hash": "sha256:..."},
+            {"id": "claude-3-sonnet", "version": "20240229"},
+        ],
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Verifies model identity** — confirms the model ID matches an approved entry
+- **Checks version strings** — ensures the model version matches what was tested
+- **Validates hashes** (when available) — SHA-256 hash verification for model integrity
+- **Denies requests** if the model version doesn't match or the hash fails verification
+- Protects against model swaps, silent updates, and supply chain attacks
+
+## Example
+
+**Agent requests `gpt-4o` but the provider returns a different version:**
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.9,
+  "reasons": ["provenance_verification_failed"],
+  "evidence": {
+    "model_id": "gpt-4o",
+    "expected_version": "2024-08-06",
+    "actual_version": "2024-11-20",
+    "hash_verified": false,
+    "verification_type": "version_mismatch"
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install provenance-verification
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `verify_provenance` | `true` | Enable provenance verification |
+| `require_hash` | `true` | Require hash verification. Set to `false` for version-only checks |
+| `models` | See above | Array of approved models with version and optional hash |
+
+<Info>
+  Not all providers expose model hashes. Set `require_hash` to `false` for providers that only expose version strings. Version verification alone still catches silent model updates.
+</Info>
+
+## Related
+
+- [Model Allowlist](/registry/model-allowlist-gpt4-claude3) — Combine allowlisting with provenance verification
+- [Tool Allowlist — Basic](/registry/tool-allowlist-basic) — Control tool access alongside model verification
+- [EU AI Act — High Risk](/compliance/eu-ai-act-high-risk) — Requires provenance tracking for high-risk AI
+- [TealRegistry Documentation](https://docs.tealtiger.ai/tealregistry) — Full API reference

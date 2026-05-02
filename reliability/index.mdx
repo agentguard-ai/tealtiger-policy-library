@@ -1,0 +1,28 @@
+---
+title: "Reliability Policies"
+description: "Circuit breakers, retry budgets, and fallback chains for resilient AI agent operations."
+---
+
+# Reliability Policies
+
+Reliability policies configure [TealCircuit](https://docs.tealtiger.ai/tealcircuit) to handle LLM provider failures gracefully. Prevent cascading failures, manage retry budgets, and define fallback chains across providers.
+
+<CardGroup cols={2}>
+  <Card title="Circuit Breaker — Standard" icon="circle-pause" href="/reliability/circuit-breaker-standard">
+    Open the circuit after 5 failures, reset after 30 seconds.
+  </Card>
+  <Card title="Retry Budget — 3" icon="arrows-rotate" href="/reliability/retry-budget-3">
+    Exponential backoff with a maximum of 3 retries per request.
+  </Card>
+  <Card title="Fallback Chain — OpenAI → Anthropic" icon="arrow-right-arrow-left" href="/reliability/fallback-chain-openai-anthropic">
+    Automatic failover from GPT-4o through Claude models.
+  </Card>
+</CardGroup>
+
+## When to Use
+
+Any production agent should have reliability policies. **Circuit breakers** prevent hammering a failing provider. **Retry budgets** handle transient errors. **Fallback chains** ensure availability when a provider goes down.
+
+<Tip>
+  Layer all three for maximum resilience: retry transient failures, trip the circuit on persistent failures, and fall back to an alternative provider.
+</Tip>

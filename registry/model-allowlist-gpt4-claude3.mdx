@@ -1,0 +1,88 @@
+---
+title: "Model Allowlist — GPT-4 + Claude 3"
+description: "Restrict agents to approved OpenAI GPT-4 and Anthropic Claude 3 model families."
+---
+
+# Model Allowlist — GPT-4 + Claude 3
+
+Enforce a strict allowlist of approved models. Only GPT-4o, GPT-4o-mini, Claude 3 Sonnet, Claude 3 Haiku, and Claude 3.5 Sonnet are permitted. Any request for an unlisted model is denied.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "registry": {
+    "models": ["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "claude-3-haiku", "claude-3-5-sonnet"],
+    "strict": true
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "registry": {
+        "models": [
+            "gpt-4o",
+            "gpt-4o-mini",
+            "claude-3-sonnet",
+            "claude-3-haiku",
+            "claude-3-5-sonnet",
+        ],
+        "strict": True,
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Maintains an allowlist** of 5 approved models across OpenAI and Anthropic
+- **Denies requests** for any model not on the list (e.g., `gpt-3.5-turbo`, `claude-3-opus`)
+- **Strict mode** means no fallback — if the requested model isn't allowed, the request fails
+- Prevents agents from autonomously selecting unapproved, untested, or expensive models
+
+## Example
+
+**Agent requests `claude-3-opus` (not on allowlist):**
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.7,
+  "reasons": ["model_not_in_allowlist"],
+  "evidence": {
+    "requested_model": "claude-3-opus",
+    "allowed_models": ["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "claude-3-haiku", "claude-3-5-sonnet"],
+    "strict": true
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install model-allowlist-gpt4-claude3
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `models` | See above | Array of allowed model identifiers. Add or remove as needed |
+| `strict` | `true` | If `false`, unlisted models trigger `MONITOR` instead of `DENY` |
+
+<Info>
+  TealTiger supports 7 providers: OpenAI, Anthropic, Google Gemini, AWS Bedrock, Azure OpenAI, Cohere, and Mistral. Add models from any provider to your allowlist using their standard model identifiers.
+</Info>
+
+## Related
+
+- [Tool Allowlist — Basic](/registry/tool-allowlist-basic) — Control tool access alongside model access
+- [Provenance Verification](/registry/provenance-verification) — Verify model versions and integrity
+- [Model Tier Enforcement](/cost/model-tier-enforcement) — Cost-based model restrictions
+- [TealRegistry Documentation](https://docs.tealtiger.ai/tealregistry) — Full API reference

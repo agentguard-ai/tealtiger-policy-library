@@ -1,0 +1,28 @@
+---
+title: "Memory Policies"
+description: "Control agent memory scope, data classification, and secret/PII storage prevention."
+---
+
+# Memory Policies
+
+Memory policies configure [TealMemory](https://docs.tealtiger.ai/tealmemory) to govern what data agents can store, how long it persists, and what classification level is required. Prevent sensitive data from leaking into long-term memory stores.
+
+<CardGroup cols={2}>
+  <Card title="Session Scope Only" icon="hourglass" href="/memory/session-scope-only">
+    Restrict memory to request and session scopes with automatic purge.
+  </Card>
+  <Card title="Classification — Internal" icon="tag" href="/memory/classification-internal">
+    Enforce data classification labels on memory writes across scopes.
+  </Card>
+  <Card title="Deny Secrets in Memory" icon="ban" href="/memory/deny-secrets-in-memory">
+    Block secrets and PII from being written to agent memory.
+  </Card>
+</CardGroup>
+
+## When to Use
+
+Any agent with persistent memory should have memory governance. **Session Scope Only** is the safest default for most applications. Add **Classification** for multi-tenant or compliance environments. Use **Deny Secrets in Memory** alongside secrets detection.
+
+<Tip>
+  Memory policies work best when combined with [Secrets](/secrets) and [Security](/security) policies. Detect sensitive data first, then prevent it from persisting.
+</Tip>

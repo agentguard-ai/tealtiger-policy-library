@@ -1,0 +1,61 @@
+﻿{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "TealTiger Policy Registry",
+  "logo": {
+    "light": "/assets/tealtiger-logo-light.png",
+    "dark": "/assets/tealtiger-logo-dark.png",
+    "href": "https://tealtiger.ai"
+  },
+  "favicon": "/assets/tealtiger-logo-64.png",
+  "colors": { "primary": "#14b8a6" },
+  "appearance": { "default": "light" },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Policy Registry",
+        "pages": ["index"]
+      },
+      {
+        "group": "Security",
+        "pages": ["security/index", "security/pii-redaction-basic", "security/prompt-injection-strict", "security/content-moderation-standard"]
+      },
+      {
+        "group": "Secrets",
+        "pages": ["secrets/index", "secrets/api-key-detection", "secrets/credential-rotation-90day", "secrets/cloud-secrets-aws"]
+      },
+      {
+        "group": "Cost",
+        "pages": ["cost/index", "cost/budget-daily-10usd", "cost/budget-per-request-1usd", "cost/model-tier-enforcement"]
+      },
+      {
+        "group": "Reliability",
+        "pages": ["reliability/index", "reliability/circuit-breaker-standard", "reliability/retry-budget-3", "reliability/fallback-chain-openai-anthropic"]
+      },
+      {
+        "group": "Memory",
+        "pages": ["memory/index", "memory/session-scope-only", "memory/classification-internal", "memory/deny-secrets-in-memory"]
+      },
+      {
+        "group": "Registry",
+        "pages": ["registry/index", "registry/model-allowlist-gpt4-claude3", "registry/tool-allowlist-basic", "registry/provenance-verification"]
+      },
+      {
+        "group": "Compliance Packs",
+        "pages": ["compliance/index", "compliance/owasp-asi-starter", "compliance/hipaa-healthcare", "compliance/soc2-basic", "compliance/eu-ai-act-high-risk"]
+      },
+      {
+        "group": "Use Case Starters",
+        "pages": ["use-cases/index", "use-cases/customer-support-bot", "use-cases/code-assistant", "use-cases/rag-application", "use-cases/healthcare-agent", "use-cases/financial-advisor"]
+      }
+    ]
+  },
+  "topbarLinks": [
+    { "name": "Docs", "url": "https://docs.tealtiger.ai" },
+    { "name": "GitHub", "url": "https://github.com/agentguard-ai/tealtiger" }
+  ],
+  "topbarCtaButton": {
+    "name": "Get Started",
+    "url": "https://docs.tealtiger.ai/quickstart"
+  }
+}

@@ -1,0 +1,82 @@
+---
+title: "Tool Allowlist — Basic"
+description: "Restrict agent tool access to web search, file read, and database query only."
+---
+
+# Tool Allowlist — Basic
+
+Limit the tools your agent can invoke to a curated set. This basic allowlist permits web search, file reading, and database queries while denying all other tool calls. Reduces the blast radius of agent actions.
+
+## Policy JSON
+
+<CodeGroup>
+```json TypeScript (tealtiger.config.json)
+{
+  "registry": {
+    "tools": ["web_search", "file_read", "database_query"],
+    "deny_unlisted": true
+  }
+}
+```
+
+```python Python (dict)
+policy = {
+    "registry": {
+        "tools": ["web_search", "file_read", "database_query"],
+        "deny_unlisted": True,
+    }
+}
+```
+</CodeGroup>
+
+## What It Does
+
+- **Maintains an allowlist** of 3 permitted tools
+- **Denies calls** to any tool not on the list (e.g., `file_write`, `shell_execute`, `email_send`)
+- **Deny-by-default** — unlisted tools are blocked, not monitored
+- Prevents agents from performing unintended actions like writing files, sending emails, or executing commands
+
+## Example
+
+**Agent attempts to call `shell_execute` (not on allowlist):**
+
+**Decision object:**
+```json
+{
+  "action": "DENY",
+  "risk_score": 0.85,
+  "reasons": ["tool_not_in_allowlist"],
+  "evidence": {
+    "requested_tool": "shell_execute",
+    "allowed_tools": ["web_search", "file_read", "database_query"],
+    "deny_unlisted": true
+  }
+}
+```
+
+## Install
+
+```bash
+# Install via CLI
+tealtiger policy install tool-allowlist-basic
+
+# Or copy the JSON above into your tealtiger.config.json
+```
+
+## Customize
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `tools` | `["web_search", "file_read", "database_query"]` | Array of allowed tool identifiers. Match your agent's tool names |
+| `deny_unlisted` | `true` | If `false`, unlisted tools trigger `MONITOR` instead of `DENY` |
+
+<Warning>
+  Tool names must match exactly what your agent framework uses. Check your agent's tool definitions and use the same identifiers in the allowlist.
+</Warning>
+
+## Related
+
+- [Model Allowlist](/registry/model-allowlist-gpt4-claude3) — Control model access alongside tool access
+- [Provenance Verification](/registry/provenance-verification) — Verify tool and model integrity
+- [Customer Support Bot Starter](/use-cases/customer-support-bot) — Includes a tailored tool allowlist
+- [TealRegistry Documentation](https://docs.tealtiger.ai/tealregistry) — Full API reference

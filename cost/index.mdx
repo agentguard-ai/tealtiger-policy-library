@@ -1,0 +1,28 @@
+---
+title: "Cost Policies"
+description: "Budget enforcement, per-request limits, and model tier management for AI agent spending."
+---
+
+# Cost Policies
+
+Cost policies control AI agent spending through daily budgets, per-request limits, and model tier enforcement. Prevent runaway costs from recursive agents, prompt injection attacks, or misconfigured workflows.
+
+<CardGroup cols={2}>
+  <Card title="Budget — Daily $10" icon="calendar-day" href="/cost/budget-daily-10usd">
+    Cap total daily spending at $10 with alerts at 80% utilization.
+  </Card>
+  <Card title="Budget — Per Request $1" icon="receipt" href="/cost/budget-per-request-1usd">
+    Limit individual request cost to $1 with pre-execution estimation.
+  </Card>
+  <Card title="Model Tier Enforcement" icon="layer-group" href="/cost/model-tier-enforcement">
+    Restrict agents to cost-appropriate model tiers with automatic downgrade.
+  </Card>
+</CardGroup>
+
+## When to Use
+
+Enable cost policies for any agent that makes LLM API calls. **Daily budgets** protect against runaway spending. **Per-request limits** prevent individual expensive operations. **Model tier enforcement** ensures agents use cost-appropriate models.
+
+<Tip>
+  Combine daily budgets with per-request limits for defense-in-depth. A $10 daily budget with a $1 per-request limit prevents both gradual overspend and single expensive calls.
+</Tip>
